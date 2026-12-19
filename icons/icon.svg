@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0f2942"/>
+  <rect x="88" y="96" width="336" height="248" rx="18" fill="#1b456d" stroke="#f5b041" stroke-width="20"/>
+  <line x1="256" y1="96" x2="256" y2="344" stroke="#f5b041" stroke-width="18"/>
+  <line x1="120" y1="220" x2="230" y2="128" stroke="#9ad1ff" stroke-width="12" stroke-linecap="round" opacity="0.7"/>
+  <line x1="168" y1="250" x2="236" y2="192" stroke="#9ad1ff" stroke-width="10" stroke-linecap="round" opacity="0.5"/>
+  <line x1="292" y1="244" x2="386" y2="164" stroke="#9ad1ff" stroke-width="12" stroke-linecap="round" opacity="0.7"/>
+  <text x="256" y="428" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="68" fill="#ffffff">GH₵</text>
+</svg>
