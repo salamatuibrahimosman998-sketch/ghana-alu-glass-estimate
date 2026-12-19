@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f2942">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Estimates">
+  <title>Ghana Alu &amp; Glass Estimate</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" id="header-logo-mark">GH₵</div>
+      <div class="brand-text">
+        <div class="brand-title" id="header-biz-name">Alu &amp; Glass Estimate</div>
+        <div class="brand-sub" id="header-sub">Offline Estimate &amp; Invoice App</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-accent btn-sm" id="btn-install" style="display:none;">Install App</button>
+      <button type="button" class="btn btn-accent btn-sm" id="btn-header-new">+ New Estimate</button>
+    </div>
+  </header>
+
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <button type="button" class="nav-btn active" data-view="estimates">📋 Estimates</button>
+    <button type="button" class="nav-btn" data-view="builder">✏️ Editor</button>
+    <button type="button" class="nav-btn" data-view="catalog">📦 Catalog</button>
+    <button type="button" class="nav-btn" data-view="clients">👥 Clients</button>
+    <button type="button" class="nav-btn" data-view="settings">⚙️ Business Setup</button>
+  </nav>
+
+  <main class="container">
+    <!-- Weekly Backup Reminder Banner -->
+    <div id="backup-banner" class="banner hidden" role="status">
+      <div>
+        <strong>Weekly Backup Reminder:</strong> Save a backup copy of your estimates and prices so you never lose your work.
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-banner-backup">Export Backup</button>
+        <button type="button" class="btn btn-sm" id="btn-banner-dismiss">Later</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: SAVED ESTIMATES LIST -->
+    <section id="view-estimates" class="view active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1 class="card-title">Saved Estimates &amp; Invoices</h1>
+            <p class="section-sub">Search, filter, open, duplicate, convert to invoice, or print.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-new-estimate">+ New Estimate</button>
+        </div>
+
+        <div class="grid-2 mb-12">
+          <div class="field">
+            <label for="search-estimates">Search by client name, number, or site</label>
+            <input type="search" id="search-estimates" placeholder="e.g. Kwame, EST-0001, East Legon">
+          </div>
+          <div class="field">
+            <label>Filter by status</label>
+            <div class="pills" id="status-filters">
+              <button type="button" class="pill active" data-status="All">All</button>
+              <button type="button" class="pill" data-status="Draft">Draft</button>
+              <button type="button" class="pill" data-status="Sent">Sent</button>
+              <button type="button" class="pill" data-status="Accepted">Accepted</button>
+              <button type="button" class="pill" data-status="Declined">Declined</button>
+              <button type="button" class="pill" data-status="Invoiced">Invoiced</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="estimates-list" class="est-list"></div>
+    </section>
+
+    <!-- VIEW 2: ESTIMATE BUILDER / EDITOR -->
+    <section id="view-builder" class="view">
+      <div id="builder-errors" class="error-box hidden" role="alert"></div>
+
+      <!-- Estimate Header Details -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="builder-heading">New Estimate</h2>
+            <p class="section-sub" id="builder-subheading">Fill in the client details, add your jobs, then save or print.</p>
+          </div>
+          <div class="btn-row">
+            <select id="est-status" aria-label="Estimate status" style="min-height:40px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:8px;font-weight:700;">
+              <option value="Draft">Status: Draft</option>
+              <option value="Sent">Status: Sent</option>
+              <option value="Accepted">Status: Accepted</option>
+              <option value="Declined">Status: Declined</option>
+              <option value="Invoiced">Status: Invoiced</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btn-shopping-list">🛒 Shopping List</button>
+            <button type="button" class="btn btn-sm btn-success" id="btn-convert-invoice">Convert to Invoice</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="est-number">Estimate Number</label>
+            <input type="text" id="est-number" placeholder="EST-0001">
+          </div>
+          <div class="field" id="invoice-number-wrap" style="display:none;">
+            <label for="est-invoice-number">Invoice Number</label>
+            <input type="text" id="est-invoice-number" placeholder="INV-0001">
+          </div>
+          <div class="field">
+            <label for="est-date">Date <span class="req">*</span></label>
+            <input type="date" id="est-date">
+          </div>
+          <div class="field">
+            <label for="est-validity">Valid for (days)</label>
+            <input type="number" id="est-validity" min="0" step="1" value="14">
+          </div>
+        </div>
+
+        <div class="grid-2 mt-12">
+          <div class="field">
+            <label for="est-client-name">Client Name <span class="req">*</span></label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="est-client-name" placeholder="e.g. Mr. Kwame Mensah" style="flex:1;">
+              <button type="button" class="btn btn-sm" id="btn-pick-client" title="Pick saved client">Saved</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="est-client-phone">Client Phone / WhatsApp</label>
+            <input type="tel" id="est-client-phone" placeholder="e.g. 024 123 4567">
+          </div>
+          <div class="field">
+            <label for="est-client-address">Client Address</label>
+            <input type="text" id="est-client-address" placeholder="e.g. House 14, Adenta">
+          </div>
+          <div class="field">
+            <label for="est-site-location">Site / Installation Location</label>
+            <input type="text" id="est-site-location" placeholder="e.g. East Legon Hills">
+          </div>
+        </div>
+      </div>
+
+      <!-- Jobs Container -->
+      <div class="card-header" style="margin-bottom:8px;">
+        <h2 class="card-title">Jobs</h2>
+        <button type="button" class="btn btn-primary" id="btn-add-job">+ Add Job</button>
+      </div>
+      <div id="jobs-container"></div>
+      <div class="mb-12">
+        <button type="button" class="btn btn-primary" id="btn-add-job-bottom" style="width:100%;">+ Add Another Job (e.g. Shower Cubicle, Balustrade)</button>
+      </div>
+
+      <!-- Totals, Discount, VAT, Hidden Margin, Deposit & Payments -->
+      <div class="card totals-panel">
+        <h2 class="card-title mb-12">Totals &amp; Pricing Controls (GH₵)</h2>
+
+        <div class="grid-3 mb-12">
+          <div class="field">
+            <label for="est-margin">Hidden Profit Margin % <span class="text-small">(not shown to client)</span></label>
+            <input type="number" id="est-margin" min="0" step="0.5" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="est-contingency">Hidden Contingency % <span class="text-small">(not shown to client)</span></label>
+            <input type="number" id="est-contingency" min="0" step="0.5" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="est-deposit-pct">Deposit Required (%)</label>
+            <input type="number" id="est-deposit-pct" min="0" max="100" step="1" value="50">
+          </div>
+        </div>
+
+        <div class="grid-3 mb-12">
+          <div class="field">
+            <label for="est-discount-type">Discount Type</label>
+            <select id="est-discount-type">
+              <option value="percent">Percentage (%)</option>
+              <option value="amount">Fixed Amount (GH₵)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="est-discount-val">Discount Value</label>
+            <input type="number" id="est-discount-val" min="0" step="0.01" placeholder="0">
+          </div>
+          <div class="field">
+            <label>Optional VAT / Levies</label>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label class="toggle-line" style="white-space:nowrap;">
+                <input type="checkbox" id="est-vat-enabled"> Apply
+              </label>
+              <input type="number" id="est-vat-rate" min="0" step="0.1" value="15" aria-label="VAT rate percentage" style="max-width:100px;">
+              <span class="text-small text-muted">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="totals-breakdown"></div>
+
+        <!-- Terms & Notes -->
+        <div class="grid-2 mt-12">
+          <div class="field">
+            <label for="est-terms">Terms &amp; Payment Conditions</label>
+            <textarea id="est-terms" placeholder="50% deposit before work starts..."></textarea>
+          </div>
+          <div class="field">
+            <label for="est-notes">Notes for Client</label>
+            <textarea id="est-notes" placeholder="Any extra notes shown on the estimate..."></textarea>
+          </div>
+        </div>
+
+        <!-- Deposit & Part-Payment Tracking -->
+        <div class="sub-block" id="payments-section">
+          <div class="sub-block-title">
+            <span>Payments Received (Deposit / Part-Payments)</span>
+            <button type="button" class="btn btn-sm" id="btn-add-payment">+ Record Payment</button>
+          </div>
+          <div id="payments-list"></div>
+        </div>
+      </div>
+
+      <!-- Sticky Action Bar -->
+      <div class="sticky-actions">
+        <div class="sticky-total">
+          Grand Total
+          <strong id="sticky-grand-total">GH₵ 0.00</strong>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-save-est">💾 Save</button>
+          <button type="button" class="btn btn-accent" id="btn-preview-est">🖨️ Print / PDF</button>
+          <button type="button" class="btn btn-whatsapp" id="btn-whatsapp-est">WhatsApp</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MATERIAL CATALOG -->
+    <section id="view-catalog" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Material Catalog</h2>
+            <p class="section-sub">Edit your current GH₵ supplier prices or add your own materials.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-catalog-item">+ Add Material</button>
+        </div>
+
+        <div class="grid-2 mb-12">
+          <div class="field">
+            <label for="catalog-search">Search materials</label>
+            <input type="search" id="catalog-search" placeholder="e.g. 10mm, roller, stainless, silicone">
+          </div>
+          <div class="field">
+            <label for="catalog-cat-filter">Category</label>
+            <select id="catalog-cat-filter"></select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Material</th>
+                <th>Category</th>
+                <th>Pricing</th>
+                <th class="num">Default Price (GH₵)</th>
+                <th class="num">Wastage %</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SAVED CLIENTS -->
+    <section id="view-clients" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Clients List</h2>
+            <p class="section-sub">Past clients are remembered automatically when you save an estimate.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-client">+ Add Client</button>
+        </div>
+
+        <div class="field mb-12">
+          <label for="client-search">Search clients</label>
+          <input type="search" id="client-search" placeholder="Search by name, phone, or location">
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Address / Site</th>
+                <th class="num">Estimates</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clients-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: BUSINESS SETUP & BACKUP -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2 class="card-title">Business Setup (saved once, reused on every estimate)</h2>
+        <p class="section-sub mb-12">Fill in your letterhead details, payment info, and numbering below.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="biz-name">Business Name</label>
+            <input type="text" id="biz-name" placeholder="e.g. Royal Alu & Glass Works">
+          </div>
+          <div class="field">
+            <label for="biz-owner">Owner Name</label>
+            <input type="text" id="biz-owner" placeholder="e.g. Samuel Boateng">
+          </div>
+          <div class="field">
+            <label for="biz-phone">Phone Number</label>
+            <input type="tel" id="biz-phone" placeholder="e.g. 024 000 0000">
+          </div>
+          <div class="field">
+            <label for="biz-whatsapp">WhatsApp Number</label>
+            <input type="tel" id="biz-whatsapp" placeholder="e.g. 024 000 0000">
+          </div>
+          <div class="field">
+            <label for="biz-email">Email</label>
+            <input type="email" id="biz-email" placeholder="e.g. info@yourbusiness.com">
+          </div>
+          <div class="field">
+            <label for="biz-address">Workshop / Business Address</label>
+            <input type="text" id="biz-address" placeholder="e.g. Spintex Road, Accra">
+          </div>
+        </div>
+
+        <div class="grid-2 mt-12">
+          <div class="field">
+            <label for="biz-logo-input">Business Logo (image upload)</label>
+            <input type="file" id="biz-logo-input" accept="image/*">
+            <div class="img-preview-box" id="biz-logo-preview"><span class="text-small text-muted">No logo uploaded yet</span></div>
+            <button type="button" class="btn btn-sm btn-danger mt-8" id="btn-remove-logo" style="align-self:flex-start;display:none;">Remove Logo</button>
+          </div>
+          <div class="field">
+            <label for="biz-sig-input">Signature Image (upload)</label>
+            <input type="file" id="biz-sig-input" accept="image/*">
+            <div class="img-preview-box" id="biz-sig-preview"><span class="text-small text-muted">No signature uploaded yet</span></div>
+            <button type="button" class="btn btn-sm btn-danger mt-8" id="btn-remove-sig" style="align-self:flex-start;display:none;">Remove Signature</button>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-12">
+          <div class="field">
+            <label for="biz-payment">Payment Details (Bank or Mobile Money)</label>
+            <textarea id="biz-payment" placeholder="MTN MoMo: 024 xxx xxxx (Name)&#10;Bank: GCB / Ecobank, Acc No: ..."></textarea>
+          </div>
+          <div class="field">
+            <label for="biz-terms">Default Terms</label>
+            <textarea id="biz-terms"></textarea>
+          </div>
+        </div>
+
+        <div class="field mt-12">
+          <label for="biz-notes">Default Estimate Notes</label>
+          <textarea id="biz-notes"></textarea>
+        </div>
+
+        <div class="grid-4 mt-12">
+          <div class="field">
+            <label for="biz-est-prefix">Estimate Prefix</label>
+            <input type="text" id="biz-est-prefix" value="EST-">
+          </div>
+          <div class="field">
+            <label for="biz-next-est">Next Estimate #</label>
+            <input type="number" id="biz-next-est" min="1" step="1" value="1">
+          </div>
+          <div class="field">
+            <label for="biz-inv-prefix">Invoice Prefix</label>
+            <input type="text" id="biz-inv-prefix" value="INV-">
+          </div>
+          <div class="field">
+            <label for="biz-next-inv">Next Invoice #</label>
+            <input type="number" id="biz-next-inv" min="1" step="1" value="1">
+          </div>
+        </div>
+
+        <div class="grid-3 mt-12">
+          <div class="field">
+            <label for="biz-default-validity">Default Validity (days)</label>
+            <input type="number" id="biz-default-validity" min="0" step="1" value="14">
+          </div>
+          <div class="field">
+            <label for="biz-default-deposit">Default Deposit (%)</label>
+            <input type="number" id="biz-default-deposit" min="0" max="100" step="1" value="50">
+          </div>
+          <div class="field">
+            <label for="biz-default-vat">Default VAT / Levies Rate (%)</label>
+            <input type="number" id="biz-default-vat" min="0" step="0.1" value="15">
+          </div>
+        </div>
+
+        <div class="btn-row mt-12">
+          <button type="button" class="btn btn-primary" id="btn-save-settings">💾 Save Business Setup</button>
+        </div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="card">
+        <h2 class="card-title">Backup &amp; Restore</h2>
+        <p class="section-sub mb-12">Your data stays on this device only. Export a backup file every week and keep it safe (e.g. Google Drive or email).</p>
+        <p class="text-small mb-12" id="backup-status-text"></p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-export-backup">⬇️ Export Backup File</button>
+          <label class="btn" style="cursor:pointer;">
+            ⬆️ Import Backup File
+            <input type="file" id="input-import-backup" accept="application/json,.json" style="display:none;">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: PRINT / PDF PREVIEW -->
+    <section id="view-print" class="view">
+      <div class="print-toolbar">
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="btn-print-back">← Back to Editor</button>
+          <div class="pills" id="print-style-toggle">
+            <button type="button" class="pill active" data-style="detailed">Detailed (all materials)</button>
+            <button type="button" class="pill" data-style="summary">Summary (job totals)</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-do-print">🖨️ Print / Save as PDF</button>
+          <button type="button" class="btn btn-whatsapp" id="btn-print-whatsapp">Share on WhatsApp</button>
+        </div>
+      </div>
+      <div id="print-preview-area"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Bottom navigation">
+    <button type="button" class="nav-btn active" data-view="estimates"><span class="nav-ico">📋</span><span>Estimates</span></button>
+    <button type="button" class="nav-btn" data-view="builder"><span class="nav-ico">✏️</span><span>Editor</span></button>
+    <button type="button" class="nav-btn" data-view="catalog"><span class="nav-ico">📦</span><span>Catalog</span></button>
+    <button type="button" class="nav-btn" data-view="clients"><span class="nav-ico">👥</span><span>Clients</span></button>
+    <button type="button" class="nav-btn" data-view="settings"><span class="nav-ico">⚙️</span><span>Setup</span></button>
+  </nav>
+
+  <!-- Reusable Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">Dialog</h3>
+        <button type="button" class="btn btn-sm" id="modal-close">✕ Close</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot" id="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/money.js"></script>
+  <script src="./js/calc.js"></script>
+  <script src="./js/catalog.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/print.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
