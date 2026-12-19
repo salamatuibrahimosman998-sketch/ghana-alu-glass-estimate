@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: ghana-alu-glass-estimate
+    runtime: static
+    buildCommand: node scripts/generate-icons.js && node tests/calc.test.js
+    staticPublishPath: .
+    pullRequestPreviewsEnabled: false
+    headers:
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /manifest.json
+        name: Content-Type
+        value: application/manifest+json
